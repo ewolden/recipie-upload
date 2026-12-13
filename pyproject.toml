@@ -20,3 +20,6 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["recipe_app*"]
 exclude = ["logs*", "tests*"]
+
+[tool.setuptools.package-data]
+recipe_app = ["recipe_rules.md"]

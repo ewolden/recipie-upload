@@ -6,14 +6,16 @@ import time
 
 import requests
 
-from ..config import get_openai_client, get_openai_model
+from ..config import get_openai_client
 from ..logging_config import get_logger
 from ..utils import strip_markdown_fences
 
 logger = get_logger(__name__)
 
 
-def extract_text_from_image(image_bytes: bytes, extra_instructions: str = "") -> str:
+def extract_text_from_image(
+    image_bytes: bytes, extra_instructions: str = "", *, model: str
+) -> str:
     """Extract visible text from an uploaded image using OpenAI vision."""
     base64_image = base64.b64encode(image_bytes).decode("utf-8")
     logger.info(
@@ -26,7 +28,7 @@ def extract_text_from_image(image_bytes: bytes, extra_instructions: str = "") ->
 
     client = get_openai_client()
     response = client.responses.create(
-        model=get_openai_model("text_extraction_image"),
+        model=model,
         input=[
             {
                 "role": "user",
@@ -60,7 +62,7 @@ def extract_text_from_image(image_bytes: bytes, extra_instructions: str = "") ->
     return extracted_text
 
 
-def extract_text_from_link(link: str, extra_instructions: str = "") -> str:
+def extract_text_from_link(link: str, extra_instructions: str = "", *, model: str) -> str:
     """Send raw HTML content to OpenAI to extract recipe information."""
     logger.info("Fetching content from URL: %s", link)
     response = requests.get(link)
@@ -77,7 +79,7 @@ def extract_text_from_link(link: str, extra_instructions: str = "") -> str:
 
     client = get_openai_client()
     openai_response = client.responses.create(
-        model=get_openai_model("text_extraction_link"),
+        model=model,
         input=page_html,
         instructions=(
             "You are an AI assistant that extracts the food recipe from this raw HTML.\n"

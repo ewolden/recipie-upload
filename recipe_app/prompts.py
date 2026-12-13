@@ -3,89 +3,41 @@ from __future__ import annotations
 
 import re
 
+RECIPE_INSTRUCTIONS = (
+    "You convert food recipes into Markdown files for a Hugo recipe site. "
+    "Respond only with the finished index.md content in plain Markdown, "
+    "without code fences or commentary."
+)
+
 RECIPE_PROMPT_TEMPLATE = """\
-You are transforming food recipes into a specific markdown format. You will try to make the instructions as concise as possible. In the method, make sure to include the amounts required in each step in bold along with the ingredient. This is the format I want to end up with, commented for your ease. Put any times in the frontmatter, in these 4 categories: prepTime, cookTime, chillTime, restTime. Make sure to include all the fields specified. Remove any "sales" pitch from the title, such as quick, easy, tasty etc. Give some suggested tags for this recipe in the tags array in the frontmatter:
+Convert the recipe below into an index.md file for the recipe repository. Follow the repository rules exactly; they are the single source of truth for structure, front matter, units, bolding of amounts in every step, and the final "## At a glance" recipe-flow table.
 
-+++
-author = "Eivind Halmøy Wolden"
-title = "Title Goes Here"
-technical_title = "title-goes-here"
-date = "Insert todays date here in YYYY-MM-DD format"
-description = "One sentence description of the recipe"
-tags = [
+<rules>
+{rules}
+</rules>
 
-]
-categories = [
-
-]
-image = "image.jpg"
-prepTime = "How long does the preparation of the ingredients take"
-cookTime = "How long is the cooking time"
-recipeYield = "How many portions does this recipe yield"
-ingredients = [ Ingredients listed alphabetically
-]
-+++
-
-## Title
-### Ingredients for title
-Ingredient | Quantity | How
----|---|---
-Ingredients listed by time they are used. Here are some examples:
-Wild mushrooms      | 300 g        | in chunks
-Champignon          | 200 g        | in chunks
-Onion               | 1            | finley chopped
-Butter              | 2 tbsp       |
-Fresh thyme         | 1 sprig      | finley chopped
-Cream (12%)         | 1            |
-Soy Sauce           | to taste     |
-
-### Method for title
-#### Step 1
-List each step. Making sure to bold any ingredients and amounts in the step. Some examples:
-
-#### Step 2
-In a skillet, melt **2 tbsp butter** at high heat until lightly browned.
-
-#### Step 3
-Add **500 g mushrooms** to skillet and cook at high heat for 3 mins. Add finely chopped **onion**. Cook until golden.
-
-#### Step 4
-Add finely chopped **sprig of thyme** and **300 ml cream** and reduce heat to medium.
-
-#### Step 5
-Let boil for a few minutes until thickened. Add **soy sauce**, **salt**, and **pepper** to taste.
-
-## Notes:
-Any additional notes for the recipe, such as frigde life, reheating instructions etc.
-
-----------
-Remember:
-- ALWAYS alphabetize the ingredients in the front matter, don't include amounts
-- ALWAYS put ingredients in the order they are used in the ingredients list
-- ALWAYS include the amount of each ingredient used throughout the recipe, make it bold for clarity.
-- Inches should be converted to cm (rounded)
-- Farenheit should be converted to Celcius
-- oz should be converted to grams (rounded to 10 grams)
-- Do not convert amounts in tbsp, tsp, cups.
-- lbs should be converted to grams (rounded to 10 grams)
-- Be concise
-- Remove sales pitchy things
-- Respond in English
-- Remove kosher and just leave salt from any mention of kosher salt.
-- Give suggested tags
-- The author should always be Eivind Halmøy Wolden
-- The technical title should be a shortened version of the title, with no spaces and all lowercase
+Requirements specific to this conversion:
+- Output the complete file: TOML front matter between +++ lines, then the Markdown body. Nothing else.
+- author = "Eivind Halmøy Wolden"
+- date = "{today}"
+- image = "image.jpg"
+- Add technical_title right after title: a short lowercase identifier of the dish with words separated by hyphens (for example "lemon-dill-salmon"). It becomes the folder name.
+- Do not add a slug; this is a new recipe.
+- Write in English and convert units as the rules require, even if the source uses other units.
+- The file must end with the "## At a glance" section and its recipe-flow table.
 
 Additional user instructions: {user_instructions}
 
-Recipe Text:
+Recipe text:
 {recipe_text}
 """
 
 IMAGE_PROMPT_TEMPLATE = (
-    "A cartoon sketch of the food, inspired by the illustrative style used in The Great British Bake Off, "
-    "characterized by bold lines, vibrant colors, and a playful, whimsical feel. Never have text in the image."
-    "It should depict {title} which is {description}. {extra_instructions}"
+    "Hand-drawn food illustration of {title}: {description}. "
+    "Style: bold black ink outlines, warm marker and colored-pencil shading, slightly sketchy hand-made look, "
+    "on a warm cream paper-textured background with loose decorative swirl strokes. "
+    "Slight three-quarter top view, the dish centred in a square composition. "
+    "No text and no people in the image. {extra_instructions}"
 )
 
 TECHNICAL_TITLE_PATTERN = re.compile(r'technical_title\s*=\s*"([^"]+)"')
@@ -93,6 +45,7 @@ TECHNICAL_TITLE_PATTERN = re.compile(r'technical_title\s*=\s*"([^"]+)"')
 
 __all__ = [
     "IMAGE_PROMPT_TEMPLATE",
+    "RECIPE_INSTRUCTIONS",
     "RECIPE_PROMPT_TEMPLATE",
     "TECHNICAL_TITLE_PATTERN",
 ]

@@ -9,14 +9,16 @@ import base64
 import requests
 from PIL import Image
 
-from ..config import get_openai_image_client, get_openai_model
+from ..config import get_openai_image_client
 from ..logging_config import get_logger
 from ..prompts import IMAGE_PROMPT_TEMPLATE
 
 logger = get_logger(__name__)
 
 
-def generate_recipe_image(recipe_text: str, extra_instructions: str = "") -> bytes:
+def generate_recipe_image(
+    recipe_text: str, extra_instructions: str = "", *, model: str
+) -> bytes:
     """Generate an illustration for the recipe using the OpenAI Images API."""
     title_match = re.search(r'title\s*=\s*"([^"]+)"', recipe_text)
     description_match = re.search(r'description\s*=\s*"([^"]+)"', recipe_text)
@@ -30,12 +32,12 @@ def generate_recipe_image(recipe_text: str, extra_instructions: str = "") -> byt
         extra_instructions=extra_instructions or "",
     )
 
-    logger.info("Generating image with prompt: '%s'", prompt_for_dalle)
+    logger.info("Generating image with %s and prompt: '%s'", model, prompt_for_dalle)
     start_time = time.time()
 
     client = get_openai_image_client()
     response = client.images.generate(
-        model=get_openai_model("image_generation"),
+        model=model,
         prompt=prompt_for_dalle,
         size="1024x1024",
         quality="medium",
@@ -55,7 +57,7 @@ def generate_recipe_image(recipe_text: str, extra_instructions: str = "") -> byt
         image = image.convert("RGB")
 
     compressed_io = io.BytesIO()
-    image.save(compressed_io, format="JPEG", quality=75, optimize=True)
+    image.save(compressed_io, format="JPEG", quality=85, optimize=True)
 
     compressed_image_bytes = compressed_io.getvalue()
     original_size = len(image_bytes)
